@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProTrade — Professional Trading Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script>
+  // Redirect to login or markets based on auth state
+  (async () => {
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) { window.location.replace('markets.html'); }
+      else { window.location.replace('login.html'); }
+    } catch(e) {
+      window.location.replace('login.html');
+    }
+  })();
+</script>
+</head>
+<body>
+  <p style="font-family:sans-serif;text-align:center;padding:40px;color:#666;">Redirecting...</p>
+</body>
+</html>

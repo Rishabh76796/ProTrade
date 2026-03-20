@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/asset", "destination": "/trade.html" },
+    { "source": "/trade", "destination": "/trade.html" },
+    { "source": "/markets", "destination": "/markets.html" },
+    { "source": "/portfolio", "destination": "/portfolio.html" },
+    { "source": "/news", "destination": "/news.html" },
+    { "source": "/charts", "destination": "/charts.html" }
+  ],
+  "cleanUrls": false,
+  "trailingSlash": false
+}

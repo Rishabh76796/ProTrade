@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics — ProTrade Admin</title>
+<link rel="stylesheet" href="styles/admin.css">
+</head>
+<body>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="markets.html" class="sidebar-logo">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+                ProTrade
+            </a>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="admin.html" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    Dashboard
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="admin-users.html" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    Users
+                </a>
+                <a href="admin-trades.html" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    Trades
+                </a>
+                <a href="admin-analytics.html" class="nav-link active">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    Analytics
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Quick Links</div>
+                <a href="markets.html" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    View App
+                </a>
+                <a href="#" onclick="AdminPanel.signOut(); return false;" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    Sign Out
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <h1 class="topbar-title">Platform Analytics</h1>
+            <div class="topbar-actions">
+                <select class="filter-select" id="dateRange">
+                    <option value="7">Last 7 Days</option>
+                    <option value="30" selected>Last 30 Days</option>
+                    <option value="90">Last 90 Days</option>
+                </select>
+                <button class="btn btn-primary" onclick="exportAllData()">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" width="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Export All Data
+                </button>
+            </div>
+        </div>
+        
+        <!-- Overview Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+                <div class="stat-value" id="totalUsers">-</div>
+                <div class="stat-label">Total Users</div>
+                <div class="stat-change positive" id="usersChange"></div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                </div>
+                <div class="stat-value" id="totalTrades">-</div>
+                <div class="stat-label">Total Trades</div>
+                <div class="stat-change positive" id="tradesChange"></div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div class="stat-value" id="totalVolume">-</div>
+                <div class="stat-label">Trading Volume</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                </div>
+                <div class="stat-value" id="avgTradeSize">-</div>
+                <div class="stat-label">Avg Trade Size</div>
+            </div>
+        </div>
+        
+        <!-- Charts Row -->
+        <div class="grid-2 mt-3">
+            <!-- User Registrations Chart -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">User Registrations</h3>
+                </div>
+                <div id="registrationsChart" style="height: 250px; display: flex; align-items: flex-end; gap: 4px; padding: 20px 0;"></div>
+                <div id="registrationsSummary" class="text-center text-muted mt-2" style="font-size: 0.85rem;"></div>
+            </div>
+            
+            <!-- Trade Volume Chart -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Trade Volume</h3>
+                </div>
+                <div id="volumeChart" style="height: 250px; display: flex; align-items: flex-end; gap: 4px; padding: 20px 0;"></div>
+                <div id="volumeSummary" class="text-center text-muted mt-2" style="font-size: 0.85rem;"></div>
+            </div>
+        </div>
+        
+        <!-- Popular Assets & Watchlist -->
+        <div class="grid-2 mt-3">
+            <!-- Popular Assets -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Most Traded Assets</h3>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Symbol</th>
+                                <th>Total Trades</th>
+                                <th>Total Volume</th>
+                                <th>Share</th>
+                            </tr>
+                        </thead>
+                        <tbody id="popularAssetsTable">
+                            <tr><td colspan="5" class="text-center text-muted">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Popular Watchlist -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Most Watched Assets</h3>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Symbol</th>
+                                <th>Watchers</th>
+                                <th>Popularity</th>
+                            </tr>
+                        </thead>
+                        <tbody id="popularWatchlistTable">
+                            <tr><td colspan="4" class="text-center text-muted">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Price Alerts Summary -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h3 class="card-title">Active Price Alerts</h3>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Symbol</th>
+                            <th>Target Price</th>
+                            <th>Direction</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alertsTable">
+                        <tr><td colspan="5" class="text-center text-muted">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/admin.js"></script>
+<script>
+let currentDays = 30;
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const initialized = await AdminPanel.init();
+    if (!initialized) return;
+    
+    document.getElementById('dateRange').addEventListener('change', (e) => {
+        currentDays = parseInt(e.target.value);
+        loadAllData();
+    });
+    
+    loadAllData();
+});
+
+async function loadAllData() {
+    await Promise.all([
+        loadStats(),
+        loadRegistrationsChart(),
+        loadVolumeChart(),
+        loadPopularAssets(),
+        loadPopularWatchlist(),
+        loadAlerts()
+    ]);
+}
+
+async function loadStats() {
+    try {
+        const stats = await AdminStats.getPlatformStats();
+        if (stats && stats.length > 0) {
+            const s = stats[0];
+            document.getElementById('totalUsers').textContent = s.total_users || 0;
+            document.getElementById('totalTrades').textContent = s.total_trades || 0;
+            document.getElementById('totalVolume').textContent = AdminUI.formatCurrency(s.total_volume);
+            
+            const avgSize = s.total_trades > 0 ? s.total_volume / s.total_trades : 0;
+            document.getElementById('avgTradeSize').textContent = AdminUI.formatCurrency(avgSize);
+        }
+        
+        const trades = await AdminTrades.getAllTrades(1000);
+        const recentTrades = trades.filter(t => {
+            const date = new Date(t.created_at);
+            const cutoff = new Date();
+            cutoff.setDate(cutoff.getDate() - currentDays);
+            return date >= cutoff;
+        });
+        
+        document.getElementById('tradesChange').textContent = `${recentTrades.length} trades in last ${currentDays} days`;
+    } catch (err) {
+        console.error('Failed to load stats:', err);
+    }
+}
+
+async function loadRegistrationsChart() {
+    try {
+        const data = await AdminStats.getDailyRegistrations(currentDays);
+        const container = document.getElementById('registrationsChart');
+        const summary = document.getElementById('registrationsSummary');
+        
+        if (!data || data.length === 0) {
+            container.innerHTML = '<div class="text-muted">No registration data</div>';
+            return;
+        }
+        
+        const maxCount = Math.max(...data.map(d => parseInt(d.count || 0)), 1);
+        const total = data.reduce((sum, d) => sum + parseInt(d.count || 0), 0);
+        
+        container.innerHTML = data.map(d => {
+            const height = Math.max((parseInt(d.count || 0) / maxCount) * 100, 2);
+            return `<div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                <div style="background: var(--primary); width: 100%; height: ${height}%; border-radius: 4px 4px 0 0; min-height: 4px;" title="${d.count} users"></div>
+            </div>`;
+        }).join('');
+        
+        summary.textContent = `Total: ${total} new users in ${currentDays} days`;
+    } catch (err) {
+        console.error('Failed to load registrations:', err);
+    }
+}
+
+async function loadVolumeChart() {
+    try {
+        const data = await AdminStats.getDailyTrades(currentDays);
+        const container = document.getElementById('volumeChart');
+        const summary = document.getElementById('volumeSummary');
+        
+        if (!data || data.length === 0) {
+            container.innerHTML = '<div class="text-muted">No trade data</div>';
+            return;
+        }
+        
+        const maxVolume = Math.max(...data.map(d => parseFloat(d.volume || 0)), 1);
+        const total = data.reduce((sum, d) => sum + parseFloat(d.volume || 0), 0);
+        
+        container.innerHTML = data.map(d => {
+            const height = Math.max((parseFloat(d.volume || 0) / maxVolume) * 100, 2);
+            return `<div style="flex: 1; display: flex; flex-direction: column; align-items: center;">
+                <div style="background: var(--success); width: 100%; height: ${height}%; border-radius: 4px 4px 0 0; min-height: 4px;" title="${AdminUI.formatCurrency(d.volume)}"></div>
+            </div>`;
+        }).join('');
+        
+        summary.textContent = `Total Volume: ${AdminUI.formatCurrency(total)}`;
+    } catch (err) {
+        console.error('Failed to load volume:', err);
+    }
+}
+
+async function loadPopularAssets() {
+    try {
+        const assets = await AdminStats.getPopularAssets(10);
+        const tbody = document.getElementById('popularAssetsTable');
+        
+        if (!assets || assets.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No data</td></tr>';
+            return;
+        }
+        
+        const totalTrades = assets.reduce((sum, a) => sum + parseInt(a.trade_count || 0), 0);
+        
+        tbody.innerHTML = assets.map((a, i) => {
+            const share = totalTrades > 0 ? ((a.trade_count / totalTrades) * 100).toFixed(1) : 0;
+            return `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${a.symbol}</strong></td>
+                    <td>${a.trade_count || 0}</td>
+                    <td>${AdminUI.formatCurrency(a.total_volume)}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 60px; height: 6px; background: var(--bg-body); border-radius: 3px;">
+                                <div style="width: ${share}%; height: 100%; background: var(--primary); border-radius: 3px;"></div>
+                            </div>
+                            <span>${share}%</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('Failed to load popular assets:', err);
+    }
+}
+
+async function loadPopularWatchlist() {
+    try {
+        const watchlist = await AdminWatchlist.getPopularWatchedAssets();
+        const tbody = document.getElementById('popularWatchlistTable');
+        
+        if (!watchlist || watchlist.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No data</td></tr>';
+            return;
+        }
+        
+        const maxCount = Math.max(...watchlist.map(w => w.count), 1);
+        
+        tbody.innerHTML = watchlist.slice(0, 10).map((w, i) => {
+            const percentage = (w.count / maxCount) * 100;
+            return `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${w.symbol}</strong></td>
+                    <td>${w.count}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 60px; height: 6px; background: var(--bg-body); border-radius: 3px;">
+                                <div style="width: ${percentage}%; height: 100%; background: var(--warning); border-radius: 3px;"></div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('Failed to load watchlist:', err);
+    }
+}
+
+async function loadAlerts() {
+    try {
+        const alerts = await AdminAlerts.getAllAlerts();
+        const tbody = document.getElementById('alertsTable');
+        
+        if (!alerts || alerts.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No active alerts</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = alerts.slice(0, 10).map(a => `
+            <tr>
+                <td>${a.profiles?.email || 'Unknown'}</td>
+                <td><strong>${a.symbol}</strong></td>
+                <td>${AdminUI.formatCurrency(a.target_price)}</td>
+                <td><span class="badge ${a.direction === 'above' ? 'badge-success' : 'badge-danger'}">${a.direction.toUpperCase()}</span></td>
+                <td>${AdminUI.formatDate(a.created_at)}</td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error('Failed to load alerts:', err);
+    }
+}
+
+function exportAllData() {
+    AdminUI.showToast('Exporting all data...', 'success');
+    
+    AdminExport.exportUsers();
+    setTimeout(() => AdminExport.exportTrades(), 500);
+}
+</script>
+</body>
+</html>

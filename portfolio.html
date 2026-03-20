@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — ProTrade</title>
+<link rel="stylesheet" href="styles/main.css">
+<style>
+.portfolio-grid { display: grid; grid-template-columns: 1fr 360px; gap: 16px; }
+.portfolio-left { display: flex; flex-direction: column; gap: 14px; }
+.portfolio-right { display: flex; flex-direction: column; gap: 14px; }
+.port-header { background: linear-gradient(135deg, var(--bg-card), rgba(255,107,43,0.08)); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 24px; }
+.port-total { font-family: 'JetBrains Mono', monospace; font-size: 2.2rem; font-weight: 800; }
+.port-change { font-size: 0.95rem; font-weight: 600; }
+.alloc-bar { height: 8px; border-radius: var(--radius-full); display: flex; overflow: hidden; gap: 2px; margin: 10px 0; }
+.alloc-seg { height: 100%; border-radius: var(--radius-full); }
+.alloc-legend { display: flex; flex-wrap: wrap; gap: 10px; }
+.alloc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.pos-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); transition: var(--transition); cursor: pointer; }
+.pos-item:hover { border-color: var(--border-light); background: var(--bg-card2); }
+.pos-info { flex: 1; }
+.pos-sym { font-size: 0.9rem; font-weight: 700; }
+.pos-name { font-size: 0.72rem; color: var(--text-muted); }
+.pos-qty { font-size: 0.75rem; color: var(--text-secondary); }
+.pos-price { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 600; }
+.pos-value { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 700; }
+.pos-pnl { font-size: 0.78rem; font-weight: 600; }
+.pos-right { text-align: right; display: flex; flex-direction: column; gap: 2px; align-items: flex-end; }
+.hist-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.hist-item:last-child { border-bottom: none; }
+.hist-badge { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+.hist-badge.buy { background: var(--green-light); }
+.hist-badge.sell { background: var(--red-light); }
+.hist-info { flex: 1; }
+.hist-title { font-size: 0.82rem; font-weight: 600; }
+.hist-sub { font-size: 0.7rem; color: var(--text-muted); }
+.hist-amt { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 600; }
+.chart-donut { position: relative; display: flex; align-items: center; justify-content: center; }
+.chart-donut canvas { display: block; }
+.donut-center { position: absolute; text-align: center; }
+@media (max-width: 900px) { .portfolio-grid { grid-template-columns: 1fr; } .portfolio-right { display: none; } }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="markets.html" class="navbar-logo">
+    <div class="navbar-logo-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
+    ProTrade
+  </a>
+  <nav class="navbar-nav" style="margin-left:16px;">
+    <a href="/markets" class="navbar-link">Markets</a>
+    <a href="/trade" class="navbar-link">Trade</a>
+    <a href="/portfolio" class="navbar-link active">Portfolio</a>
+    <a href="/news" class="navbar-link">News</a>
+    <a href="/charts" class="navbar-link">Charts</a>
+  </nav>
+  <div class="navbar-actions" style="margin-left:auto;">
+    <button class="navbar-icon-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></button>
+    <div class="navbar-avatar">U</div>
+  </div>
+</nav>
+
+<div class="main-layout content-nosidebar" style="padding-top:60px;">
+  <div class="content" style="margin-left:0;padding-bottom:50px;">
+    <div class="portfolio-grid">
+      <div class="portfolio-left">
+        <!-- Header -->
+        <div class="port-header fade-in">
+          <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Total Portfolio Value</div>
+          <div class="port-total">$47,832.14</div>
+          <div class="flex items-center gap-8 mt-1">
+            <span class="port-change text-green">+$2,341.22 (5.14%) today</span>
+            <span class="text-sm text-muted">All time: <span class="text-green font-semibold">+$12,832</span></span>
+          </div>
+          <div class="alloc-bar mt-3">
+            <div class="alloc-seg" style="width:45%;background:#f7931a;"></div>
+            <div class="alloc-seg" style="width:20%;background:#627eea;"></div>
+            <div class="alloc-seg" style="width:15%;background:#22c55e;"></div>
+            <div class="alloc-seg" style="width:12%;background:#76b900;"></div>
+            <div class="alloc-seg" style="width:8%;background:#6b7280;"></div>
+          </div>
+          <div class="alloc-legend">
+            <div class="flex items-center gap-2"><div class="alloc-dot" style="background:#f7931a;"></div><span class="text-xs text-secondary">BTC 45%</span></div>
+            <div class="flex items-center gap-2"><div class="alloc-dot" style="background:#627eea;"></div><span class="text-xs text-secondary">ETH 20%</span></div>
+            <div class="flex items-center gap-2"><div class="alloc-dot" style="background:#22c55e;"></div><span class="text-xs text-secondary">AAPL 15%</span></div>
+            <div class="flex items-center gap-2"><div class="alloc-dot" style="background:#76b900;"></div><span class="text-xs text-secondary">NVDA 12%</span></div>
+            <div class="flex items-center gap-2"><div class="alloc-dot" style="background:#6b7280;"></div><span class="text-xs text-secondary">Other 8%</span></div>
+          </div>
+        </div>
+
+        <!-- Portfolio Chart -->
+        <div class="card">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-semibold">Portfolio Performance</span>
+            <div class="timeframe-tabs">
+              <button class="timeframe-btn active" onclick="setPortTF('1W',this)">1W</button>
+              <button class="timeframe-btn" onclick="setPortTF('1M',this)">1M</button>
+              <button class="timeframe-btn" onclick="setPortTF('3M',this)">3M</button>
+              <button class="timeframe-btn" onclick="setPortTF('1Y',this)">1Y</button>
+            </div>
+          </div>
+          <canvas id="portChart" style="width:100%;height:200px;display:block;"></canvas>
+        </div>
+
+        <!-- Positions -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-semibold">Open Positions</span>
+            <button class="btn btn-primary btn-sm" onclick="window.location='trade.html'">+ Add Position</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;" id="positionsList"></div>
+        </div>
+      </div>
+
+      <div class="portfolio-right">
+        <!-- Donut Chart -->
+        <div class="card">
+          <div class="font-semibold mb-3">Allocation</div>
+          <div class="chart-donut">
+            <canvas id="donutCanvas" style="width:170px;height:170px;"></canvas>
+            <div class="donut-center">
+              <div class="font-mono font-bold" style="font-size:1.1rem;">$47.8K</div>
+              <div class="text-xs text-muted">Total</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Watchlist -->
+        <div class="card">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-semibold">Watchlist</span>
+            <button class="btn btn-ghost btn-sm text-orange" onclick="window.location='markets.html'">Edit</button>
+          </div>
+          <div id="wlPanel"></div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card">
+          <div class="font-semibold mb-3">Recent Transactions</div>
+          <div id="recentTx"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ticker-bar" id="tickerBar"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/utils.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/user-profile.js"></script>
+<script>
+// Wait for profiles and then init
+(async () => {
+  user = await SupaAuth.requireAuth();
+  if (user) {
+    await UserProfile.refresh();
+    profile = UserProfile.get();
+    renderNavbarAvatar();
+    await initPortfolio();
+  }
+})();
+
+function renderNavbarAvatar() {
+  const avatar = document.getElementById('avatarBtn');
+  const name = UserProfile.getDisplayName();
+  avatar.textContent = name.charAt(0).toUpperCase();
+  avatar.title = name;
+}
+
+async function initPortfolio() {
+  await Promise.all([
+    renderPositions(),
+    renderWatchlist(),
+    renderTransactions()
+  ]);
+  setTimeout(() => {
+    const c = document.getElementById('portChart');
+    ChartDraw.drawLine(c, ProTrade.generateLine(30, 35000, 2000), '#ff6b2b', true);
+    drawDonut();
+  }, 60);
+
+  // Realtime Sync
+  SupaRealtime.subscribePortfolio(user.id, () => renderPositions());
+  sb.channel('db-orders').on('postgres_changes', { 
+    event: 'INSERT', schema: 'public', table: 'orders', filter: `user_id=eq.${user.id}` 
+  }, () => renderTransactions()).subscribe();
+}
+
+async function renderPositions() {
+  const positions = await SupaPortfolio.fetch(user.id);
+  const container = document.getElementById('positionsList');
+  if (!positions.length) {
+    container.innerHTML = '<div class="text-center py-8 text-muted">No open positions yet.</div>';
+    return;
+  }
+  let totalValue = 0, totalPNL = 0;
+  container.innerHTML = positions.map(p => {
+    const d = MARKET_DATA[p.symbol];
+    const currentValue = p.quantity * d.price;
+    const pnl = currentValue - (p.quantity * p.avg_cost);
+    const pnlPct = (pnl / (p.quantity * p.avg_cost)) * 100;
+    totalValue += currentValue;
+    totalPNL += pnl;
+    const pnlClass = pnl >= 0 ? 'text-green' : 'text-red';
+    const sign = pnl >= 0 ? '+' : '';
+    return `<div class="pos-item" onclick="window.location.href='trade.html?sym=${p.symbol}'">
+      <div class="asset-icon asset-icon-${d.class}">${d.icon}</div>
+      <div class="pos-info">
+        <div class="pos-sym">${p.symbol}</div>
+        <div class="pos-name">${d.name}</div>
+        <div class="pos-qty">${p.quantity.toFixed(4)} ${p.symbol} @ $${p.avg_cost.toLocaleString()}</div>
+      </div>
+      <div class="pos-right">
+        <span class="pos-value">$${currentValue.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</span>
+        <span class="pos-pnl ${pnlClass}">${sign}$${Math.abs(pnl).toFixed(2)} (${sign}${pnlPct.toFixed(2)}%)</span>
+        <span class="pos-price" id="pprice-${p.symbol}">${ProTrade.formatPrice(d.price)}</span>
+      </div>
+    </div>`;
+  }).join('');
+  
+  // Update header
+  document.querySelector('.port-total').textContent = '$' + (totalValue + (profile ? profile.buying_power : 0)).toLocaleString(undefined, {minimumFractionDigits:2});
+}
+
+async function renderWatchlist() {
+  const symbols = await SupaWatchlist.symbols(user.id);
+  const list = symbols.length ? symbols : ['BTC', 'ETH', 'SOL'];
+  document.getElementById('wlPanel').innerHTML = list.map(s => {
+    const d = MARKET_DATA[s];
+    if (!d) return '';
+    const chgClass = d.change >= 0 ? 'text-green' : 'text-red';
+    const sign = d.change >= 0 ? '+' : '';
+    return `<div class="flex items-center justify-between py-2 border-bottom cursor-pointer" style="border-bottom: 1px solid var(--border);" onclick="window.location.href='trade.html?sym=${s}'">
+      <div class="flex items-center gap-2">
+        <div class="asset-icon asset-icon-${d.class}" style="width:26px;height:26px;font-size:0.65rem;">${d.icon}</div>
+        <div><div class="text-sm font-semibold">${s}</div><div class="text-xs text-muted">${d.name}</div></div>
+      </div>
+      <div style="text-align:right;">
+        <div class="font-mono text-sm font-semibold" id="wl-${s}">${ProTrade.formatPrice(d.price)}</div>
+        <div class="text-xs font-semibold ${chgClass}">${sign}${d.change.toFixed(2)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function renderTransactions() {
+  const orders = await SupaOrders.fetch(user.id, 5);
+  document.getElementById('recentTx').innerHTML = orders.map(tx => `
+    <div class="hist-item">
+      <div class="hist-badge ${tx.side}">${tx.side === 'buy' ? '↑' : '↓'}</div>
+      <div class="hist-info">
+        <div class="hist-title">${tx.side === 'buy' ? 'Bought' : 'Sold'} ${tx.symbol}</div>
+        <div class="hist-sub">${tx.quantity.toFixed(4)} • ${new Date(tx.created_at).toLocaleDateString()}</div>
+      </div>
+      <div class="hist-amt ${tx.side === 'buy' ? 'text-red' : 'text-green'}">${tx.side === 'buy' ? '-' : '+'}$${parseFloat(tx.amount_usd).toLocaleString()}</div>
+    </div>`).join('');
+}
+
+function setPortTF(tf, btn) {
+  document.querySelectorAll('.timeframe-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const c = document.getElementById('portChart');
+  const base = 35000, points = {W:30,M:60,Q:90,Y:365}[tf[1]]||30;
+  ChartDraw.drawLine(c, ProTrade.generateLine(points, base + Math.random() * 5000, 2000), '#ff6b2b', true);
+}
+
+// Donut chart
+function drawDonut() {
+  const c = document.getElementById('donutCanvas');
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  c.width = c.offsetWidth * dpr;
+  c.height = c.offsetHeight * dpr;
+  const cx = c.width/2, cy = c.height/2, r = Math.min(cx, cy) * 0.85, iR = r * 0.6;
+  const slices = [
+    { pct: 0.45, color: '#f7931a' }, { pct: 0.20, color: '#627eea' },
+    { pct: 0.15, color: '#22c55e' }, { pct: 0.12, color: '#76b900' }, { pct: 0.08, color: '#6b7280' }
+  ];
+  let angle = -Math.PI/2;
+  slices.forEach(s => {
+    const end = angle + s.pct * 2 * Math.PI;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, angle, end); ctx.closePath();
+    ctx.fillStyle = s.color; ctx.fill();
+    angle = end;
+  });
+  ctx.beginPath(); ctx.arc(cx, cy, iR, 0, Math.PI*2);
+  ctx.fillStyle = 'var(--bg-card)'; ctx.fill();
+}
+
+// Ticker
+const tItems = ['BTC','ETH','SOL','AAPL','TSLA','NVDA'];
+document.getElementById('tickerBar').innerHTML = tItems.map(s => {
+  const x = MARKET_DATA[s];
+  return `<div class="ticker-item"><span class="ticker-label">${s}:</span><span class="ticker-value" id="tick-${s}">${ProTrade.formatPrice(x.price)}</span><span class="ticker-change ${x.change >= 0 ? 'text-green' : 'text-red'}">${x.change >= 0 ? '+' : ''}${x.change.toFixed(2)}%</span></div>`;
+}).join('') + `<div class="ticker-status"><div class="status-dot"></div><span class="text-muted" style="font-size:0.72rem;">SYSTEM ONLINE</span></div>`;
+
+
+
+simulateLivePrices(upd => {
+  Object.entries(upd).forEach(([s, u]) => {
+    const t = document.getElementById(`tick-${s}`);
+    if (t) t.textContent = ProTrade.formatPrice(u.price);
+    const p = document.getElementById(`pprice-${s}`);
+    if (p) p.textContent = ProTrade.formatPrice(u.price);
+    const w = document.getElementById(`wl-${s}`);
+    if (w) w.textContent = ProTrade.formatPrice(u.price);
+  });
+}, 3000);
+window.addEventListener('resize', () => { drawDonut(); });
+</script>
+</body>
+</html>

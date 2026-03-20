@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade — ProTrade</title>
+<link rel="stylesheet" href="styles/main.css">
+<style>
+.trade-layout { display: grid; grid-template-columns: 1fr 300px; gap: 14px; }
+.trade-left { display: flex; flex-direction: column; gap: 14px; }
+.trade-right { display: flex; flex-direction: column; gap: 14px; }
+.asset-header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.asset-price-big { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 800; }
+.chart-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+.related-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.related-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; cursor: pointer; transition: var(--transition); }
+.related-card:hover { border-color: var(--orange); }
+.fav-star { background: none; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px 12px; display: flex; align-items: center; gap: 5px; color: var(--text-secondary); cursor: pointer; font-size: 0.82rem; font-weight: 600; transition: var(--transition); }
+.fav-star:hover { border-color: var(--yellow); color: var(--yellow); }
+.fav-star.active { border-color: var(--yellow); color: var(--yellow); background: rgba(245,158,11,0.08); }
+.order-type-select { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 6px 10px; color: var(--orange); font-weight: 600; font-size: 0.8rem; cursor: pointer; }
+.available-row { display: flex; justify-content: space-between; font-size: 0.77rem; padding-top: 8px; }
+.gauge-label-row { display: flex; justify-content: space-between; width: 100%; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+@media (max-width: 900px) { .trade-layout { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="/markets" class="navbar-logo">
+    <div class="navbar-logo-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
+    TradingPro
+  </a>
+  <nav class="navbar-nav" style="margin-left: 16px;">
+    <a href="/markets" class="navbar-link">Markets</a>
+    <a href="/trade" class="navbar-link active">Trade</a>
+    <a href="/portfolio" class="navbar-link">Portfolio</a>
+    <a href="/news" class="navbar-link">News</a>
+    <a href="/charts" class="navbar-link">Charts</a>
+  </nav>
+  <div class="navbar-search" style="margin-left: 20px; position: relative;">
+    <svg class="navbar-search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" class="navbar-search-input" id="searchInput" placeholder="Search assets...">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <div class="navbar-actions">
+    <button class="navbar-icon-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></button>
+    <div class="navbar-avatar">U</div>
+  </div>
+</nav>
+
+<div class="main-layout content-nosidebar" style="padding-top: 60px;">
+  <div class="content" style="margin-left: 0; padding-bottom: 50px;">
+    <div class="breadcrumb">
+      <a href="markets.html">Markets</a><span class="breadcrumb-sep">›</span>
+      <span>Crypto</span><span class="breadcrumb-sep">›</span>
+      <span id="bcSymbol">BTC/USD</span>
+    </div>
+    <div class="asset-header">
+      <div class="asset-icon asset-icon-btc" id="assetIcon" style="width:48px;height:48px;font-size:1.1rem;">B</div>
+      <div>
+        <div class="flex items-center gap-8">
+          <span class="text-2xl font-bold" id="assetName">Bitcoin</span>
+          <span class="badge badge-gray" id="assetSymBadge">BTC</span>
+        </div>
+        <div class="flex items-center gap-10 mt-1">
+          <span class="asset-price-big" id="assetPrice">$64,231.50</span>
+          <span class="text-lg font-semibold text-green" id="assetChange">+2.45% (24h)</span>
+        </div>
+      </div>
+      <div class="flex gap-2 ml-auto flex-wrap">
+        <button class="fav-star" id="favBtn" onclick="toggleFav()">★ Favorite</button>
+        <button class="fav-star" onclick="showAlertModal()">🔔 Set Alert</button>
+      </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="alertModal" class="modal" style="display:none; position:fixed; z-index:100; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.7); align-items:center; justify-content:center;">
+      <div class="card" style="width:320px; padding:20px;">
+        <h3 style="margin-top:0;">Set Price Alert</h3>
+        <p style="font-size:0.8rem; color:var(--text-secondary);">Notify me when <strong id="alertSym">BTC</strong> hits:</p>
+        <div class="input-group">
+          <label class="input-label">Target Price (USD)</label>
+          <input type="number" id="alertPriceInput" class="input-field" style="width:100%;">
+        </div>
+        <div class="flex gap-2 mt-4">
+          <button class="btn btn-ghost flex-1" onclick="closeAlertModal()">Cancel</button>
+          <button class="btn btn-orange flex-1" onclick="saveAlert()">Set Alert</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="trade-layout">
+      <div class="trade-left">
+        <div class="chart-card">
+          <div class="chart-toolbar">
+            <div class="timeframe-tabs">
+              <button class="timeframe-btn active" onclick="setTF('1H',this)">1H</button>
+              <button class="timeframe-btn" onclick="setTF('4H',this)">4H</button>
+              <button class="timeframe-btn" onclick="setTF('1D',this)">1D</button>
+              <button class="timeframe-btn" onclick="setTF('1W',this)">1W</button>
+              <button class="timeframe-btn" onclick="setTF('ALL',this)">ALL</button>
+            </div>
+            <div class="ml-auto flex gap-2">
+              <button class="btn-icon" onclick="toggleChartType()"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></button>
+              <button class="btn-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg></button>
+              <button class="btn-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg></button>
+            </div>
+          </div>
+          <canvas id="mainChart" style="width:100%;height:370px;display:block;"></canvas>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="font-semibold mb-2" id="aboutTitle">About Bitcoin</div>
+            <p style="font-size:0.82rem;color:var(--text-secondary);line-height:1.7;" id="aboutText">Bitcoin (BTC) is a decentralized cryptocurrency originally described in a 2008 whitepaper by Satoshi Nakamoto. It was launched in January 2009 as a peer-to-peer online currency, meaning transactions happen directly between independent network participants.</p>
+            <div class="mt-2"><span style="color:var(--orange);font-size:0.82rem;font-weight:600;cursor:pointer;">Read more →</span></div>
+          </div>
+          <div class="card">
+            <div class="font-semibold mb-3">Technical Summary</div>
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <canvas id="gaugeCanvas" style="width:180px;height:100px;"></canvas>
+              <div style="font-size:1rem;font-weight:700;color:var(--orange);margin-top:-12px;z-index:1;position:relative;" id="gaugeLabel">Strong Buy</div>
+              <div class="gauge-label-row"><span>SELL</span><span>NEUTRAL</span><span>BUY</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="font-semibold mb-3">Related Assets</div>
+          <div class="related-row" id="relatedAssets"></div>
+        </div>
+      </div>
+
+      <div class="trade-right">
+        <div class="trade-panel">
+          <div class="trade-panel-tabs">
+            <button class="trade-panel-tab active-buy" id="buyTab" onclick="setTab('buy')">Buy</button>
+            <button class="trade-panel-tab" id="sellTab" onclick="setTab('sell')">Sell</button>
+          </div>
+          <div class="trade-panel-body">
+            <div class="order-type-row">
+              <span class="order-type-label">Order Type</span>
+              <select class="order-type-select" id="orderType">
+                <option>Market</option><option>Limit</option><option>Stop</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label class="input-label">Amount (USD)</label>
+              <div class="input-suffix">
+                <input type="number" id="amountInput" value="1000" oninput="updateEst()" min="1">
+                <span class="input-suffix-label">USD</span>
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="input-label" id="cryptoLabel">Estimated BTC</label>
+              <div class="input-suffix">
+                <input type="text" id="cryptoAmount" readonly>
+                <span class="input-suffix-label" id="symLabel">BTC</span>
+              </div>
+            </div>
+            <div class="percent-btns">
+              <button class="percent-btn" onclick="setPct(25,this)">25%</button>
+              <button class="percent-btn" onclick="setPct(50,this)">50%</button>
+              <button class="percent-btn" onclick="setPct(75,this)">75%</button>
+              <button class="percent-btn" onclick="setPct(100,this)">100%</button>
+            </div>
+            <button class="btn btn-green btn-full" id="placeBtn" onclick="placeOrder()" style="margin-bottom:12px;">Place Buy Order</button>
+            <div id="orderToast" style="display:none;background:var(--green-light);border:1px solid var(--green);border-radius:var(--radius-md);padding:10px;font-size:0.82rem;color:var(--green);font-weight:600;text-align:center;margin-bottom:10px;"></div>
+            <div class="available-row"><span class="text-secondary">Available</span><span class="font-mono font-semibold">$12,450.00</span></div>
+            <div class="available-row"><span class="text-secondary">Fee (0.1%)</span><span class="font-mono" id="feeAmt">$1.00</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="font-semibold mb-3">Key Statistics</div>
+          <div id="keyStats"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="ticker-bar" id="tickerBar"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/supabase.js"></script>
+<script src="/js/user-profile.js"></script>
+<script>
+// Auth check
+(async () => {
+  const session = await SupaAuth.getSession();
+  if (!session?.user) {
+    window.location.href = 'login.html?redirect_to=trade.html';
+  } else {
+    await UserProfile.refresh();
+    renderNavbarAvatar();
+  }
+})();
+
+function renderNavbarAvatar() {
+  const avatar = document.getElementById('avatarBtn');
+  const name = UserProfile.getDisplayName();
+  avatar.textContent = name.charAt(0).toUpperCase();
+  avatar.title = name;
+}
+
+async function logout() { 
+  await SupaAuth.signOut();
+  sessionStorage.removeItem('userProfile');
+}
+
+function updateBalanceUI(val) {
+  const el = document.querySelector('.available-row .font-mono');
+  if (el) el.textContent = '$' + parseFloat(val).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+let sym = 'BTC', d = null, candles = [], chartType = 'candle', mode = 'buy';
+
+// Load asset data
+async function load(s) {
+  console.log('[ProTrade] Loading asset:', s);
+  
+  // 1. Wait/Check for MARKET_DATA
+  const data = window.MARKET_DATA || (typeof MARKET_DATA !== 'undefined' ? MARKET_DATA : null);
+  if (!data || Object.keys(data).length === 0) {
+    console.warn('[ProTrade] MARKET_DATA not ready, retrying...');
+    setTimeout(() => load(s), 150);
+    return;
+  }
+
+  // 2. Normalize Symbol (Trim, Upper, Default)
+  let targetSym = (s || 'BTC').toString().trim().toUpperCase();
+  if (!data[targetSym]) {
+    console.warn(`[ProTrade] Symbol "${targetSym}" not found, falling back to BTC`);
+    targetSym = 'BTC';
+  }
+  
+  // 3. Set globals
+  sym = targetSym;
+  d = data[sym];
+  
+  // 4. Update UI immediately from local data
+  candles = ProTrade.generateCandles(80, d.price, d.price * 0.015);
+  document.getElementById('bcSymbol').textContent = sym + '/USD';
+  document.getElementById('assetName').textContent = d.name;
+  document.getElementById('assetSymBadge').textContent = sym;
+  const icon = document.getElementById('assetIcon');
+  icon.textContent = d.icon; 
+  icon.className = `asset-icon asset-icon-${d.class}`;
+  document.getElementById('assetPrice').textContent = ProTrade.formatPrice(d.price);
+  
+  const cc = document.getElementById('assetChange');
+  const sg = d.change >= 0 ? '+' : ''; 
+  cc.textContent = `${sg}${d.change.toFixed(2)}% (24h)`;
+  cc.className = `text-lg font-semibold ${d.change >= 0 ? 'text-green' : 'text-red'}`;
+  
+  document.getElementById('symLabel').textContent = sym;
+  document.getElementById('cryptoLabel').textContent = `Estimated ${sym}`;
+  document.getElementById('aboutTitle').textContent = `About ${d.name}`;
+  
+  const aboutTexts = {
+    'BTC': 'Bitcoin (BTC) is a decentralized cryptocurrency originally described in a 2008 whitepaper by Satoshi Nakamoto.',
+    'ETH': 'Ethereum is a decentralized, open-source blockchain with smart contract functionality. Ether (ETH) is the native cryptocurrency.',
+    'NVDA': 'NVIDIA Corporation is an American multinational technology company incorporated in Delaware and based in Santa Clara, California.',
+    'AAPL': 'Apple Inc. is an American multinational technology company that specializes in consumer electronics, software, and online services.'
+  };
+  document.getElementById('aboutText').textContent = aboutTexts[sym] || `Explore real-time data and trading options for ${d.name} (${sym}).`;
+
+  renderStats(); 
+  renderRelated(); 
+  updateEst(); 
+  drawChart(); 
+  drawGauge();
+  
+  // 5. Sync URL with current symbol (if different) - uses query params
+  const currentParams = new URLSearchParams(window.location.search);
+  if (currentParams.get('sym') !== sym) {
+    history.replaceState(null, '', `?sym=${sym}`);
+  }
+
+  // 6. Auth-dependent UI (Watchlist)
+  try {
+    if (user) {
+      const favs = await SupaWatchlist.symbols(user.id);
+      document.getElementById('favBtn').className = favs.includes(sym) ? 'fav-star active' : 'fav-star';
+    }
+  } catch (err) { console.error('[ProTrade] Watchlist error:', err); }
+}
+
+let user = null, profile = null;
+(async () => {
+  // Ensure DOM is ready
+  if (document.readyState === 'loading') {
+    await new Promise(r => document.addEventListener('DOMContentLoaded', r));
+  }
+
+  try {
+    user = await SupaAuth.requireAuth(); 
+    if (user) {
+      profile = await SupaProfiles.fetch(user.id);
+      if (profile) updateBalanceUI(profile.buying_power);
+      renderNavbarAvatar();
+    }
+  } catch (err) { console.warn('[ProTrade] Auth check skipped.'); }
+  
+  // Trigger initial load from URL - supports both /asset/BTC and ?sym=BTC formats
+  const initial = getSymbolFromURL();
+  load(initial);
+})();
+
+// Extract symbol from URL - supports both ?sym=BTC and /asset/BTC formats
+function getSymbolFromURL() {
+  // Check URL path for /asset/SYMBOL pattern
+  const pathMatch = window.location.pathname.match(/\/asset\/([A-Za-z0-9]+)/i);
+  if (pathMatch && pathMatch[1]) {
+    return pathMatch[1].toUpperCase();
+  }
+  
+  // Fall back to query parameter
+  const urlParams = new URLSearchParams(window.location.search);
+  const paramSym = urlParams.get('sym');
+  if (paramSym) {
+    return paramSym.toUpperCase();
+  }
+  
+  // Default to BTC
+  return 'BTC';
+}
+
+// Navigate to asset with proper routing
+function navigateToAsset(symbol) {
+  if (!symbol) return;
+  const cleanSymbol = symbol.toUpperCase().trim();
+  window.location.href = `trade.html?sym=${cleanSymbol}`;
+}
+
+function setTF(tf, btn) {
+  document.querySelectorAll('.timeframe-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  const cnt = {H1:60,'4H':90,'1D':120,'1W':60,'ALL':100}; 
+  candles = ProTrade.generateCandles(cnt[tf]||60, d.price, d.price*0.016); drawChart();
+}
+function toggleChartType() { chartType = chartType==='candle'?'line':'candle'; drawChart(); }
+function drawChart() {
+  const c = document.getElementById('mainChart');
+  if (chartType==='candle') ChartDraw.drawCandles(c, candles);
+  else ChartDraw.drawLine(c, candles.map(x=>x.close), '#ff6b2b', true);
+}
+function drawGauge() {
+  const c = document.getElementById('gaugeCanvas');
+  const v = 75+Math.random()*12;
+  ChartDraw.drawGauge(c, v, '', '#ef4444', '#22c55e');
+}
+function renderStats() {
+  document.getElementById('keyStats').innerHTML = [
+    ['Market Cap',d.mcap,''],['24h Volume',d.volume,''],
+    ['Circ. Supply',d.supply,''],['Max Supply',d.maxSupply,''],
+    ['52w High',d.high52,'text-green'],['52w Low',d.low52,'text-red']
+  ].map(([l,v,c])=>`<div class="key-stat-row"><span class="key-stat-label">${l}</span><span class="key-stat-value ${c}">${v}</span></div>`).join('');
+}
+function renderRelated() {
+  const list = Object.entries(MARKET_DATA).filter(([s])=>s!==sym).slice(0,3);
+  document.getElementById('relatedAssets').innerHTML = list.map(([s,r])=>{
+    const sg=r.change>=0?'+':''; const cc=r.change>=0?'text-green':'text-red';
+    return `<div class="related-card" onclick="load('${s}')">
+      <div class="flex items-center gap-2"><div class="asset-icon asset-icon-${r.class}" style="width:24px;height:24px;font-size:0.65rem;">${r.icon}</div><span class="font-bold text-orange text-sm">${s}</span></div>
+      <div style="font-size:0.7rem;color:var(--text-muted);">${r.name}</div>
+      <div class="flex justify-between mt-1"><span class="font-mono text-sm font-semibold">${ProTrade.formatPrice(r.price)}</span><span class="text-sm font-semibold ${cc}">${sg}${r.change.toFixed(1)}%</span></div>
+    </div>`;
+  }).join('');
+}
+function setTab(m) {
+  mode=m;
+  document.getElementById('buyTab').className = m==='buy'?'trade-panel-tab active-buy':'trade-panel-tab';
+  document.getElementById('sellTab').className = m==='sell'?'trade-panel-tab active-sell':'trade-panel-tab';
+  const btn=document.getElementById('placeBtn');
+  btn.textContent = `Place ${m==='buy'?'Buy':'Sell'} Order`;
+  btn.style.background = m==='buy'?'var(--green)':'var(--red)';
+}
+function updateEst() {
+  const amt = parseFloat(document.getElementById('amountInput').value)||0;
+  document.getElementById('cryptoAmount').value = (amt/d.price).toFixed(6);
+  document.getElementById('feeAmt').textContent = '$'+(amt*0.001).toFixed(2);
+}
+function setPct(pct, btn) {
+  document.querySelectorAll('.percent-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  const bal = profile ? profile.buying_power : 50000;
+  document.getElementById('amountInput').value = Math.round(bal*pct/100); updateEst();
+}
+async function placeOrder() {
+  const amt = parseFloat(document.getElementById('amountInput').value)||0;
+  if (amt < 1) return;
+  if (mode === 'buy' && profile && amt > profile.buying_power) {
+    alert('Insufficient buying power.'); return;
+  }
+  
+  const btn = document.getElementById('placeBtn');
+  const originalText = btn.textContent;
+  btn.textContent = 'Processing...'; btn.disabled = true;
+
+  try {
+    const qty = amt / d.price;
+    // 1. Create Order
+    await SupaOrders.create(user.id, {
+      symbol: sym, side: mode, amountUsd: amt, quantity: qty, priceAtOrder: d.price
+    });
+    // 2. Update Portfolio
+    await SupaPortfolio.upsertAfterOrder(user.id, {
+      symbol: sym, side: mode, quantity: qty, priceAtOrder: d.price
+    });
+    // 3. Update Buying Power
+    const newBal = mode === 'buy' ? profile.buying_power - amt : profile.buying_power + amt;
+    profile = await SupaProfiles.updateBuyingPower(user.id, newBal);
+    updateBalanceUI(profile.buying_power);
+
+    const toast = document.getElementById('orderToast');
+    toast.textContent = `✓ ${mode==='buy'?'Bought':'Sold'} ${qty.toFixed(6)} ${sym} @ ${ProTrade.formatPrice(d.price)}`;
+    toast.style.display='block'; setTimeout(()=>toast.style.display='none', 4000);
+  } catch (err) {
+    alert('Order failed: ' + err.message);
+  } finally {
+    btn.textContent = originalText; btn.disabled = false;
+  }
+}
+
+async function toggleFav() {
+  const btn = document.getElementById('favBtn');
+  const active = btn.classList.contains('active');
+  if (active) {
+    btn.classList.remove('active');
+    await SupaWatchlist.remove(user.id, sym);
+  } else {
+    btn.classList.add('active');
+    await SupaWatchlist.add(user.id, sym);
+  }
+}
+
+function showAlertModal() {
+  document.getElementById('alertModal').style.display = 'flex';
+  document.getElementById('alertSym').textContent = sym;
+  document.getElementById('alertPriceInput').value = d.price.toFixed(2);
+}
+
+function closeAlertModal() {
+  document.getElementById('alertModal').style.display = 'none';
+}
+
+async function saveAlert() {
+  const target = parseFloat(document.getElementById('alertPriceInput').value);
+  if (!target || target <= 0) return;
+  const direction = target > d.price ? 'above' : 'below';
+  try {
+    await SupaAlerts.create(user.id, { symbol: sym, targetPrice: target, direction });
+    alert('✓ Alert set for ' + sym + ' at $' + target);
+    closeAlertModal();
+  } catch (err) {
+    alert('Failed to set alert: ' + err.message);
+  }
+}
+// Ticker
+const items=['BTC','ETH','SOL','AAPL','TSLA','NVDA'];
+document.getElementById('tickerBar').innerHTML = items.map(s=>{
+  const x=MARKET_DATA[s]; return `<div class="ticker-item"><span class="ticker-label">${s}:</span><span class="ticker-value" id="tick-${s}">${ProTrade.formatPrice(x.price)}</span><span class="ticker-change ${x.change>=0?'text-green':'text-red'}">${x.change>=0?'+':''}${x.change.toFixed(2)}%</span></div>`;
+}).join('')+`<div class="ticker-status"><div class="status-dot"></div><span class="text-muted" style="font-size:0.72rem;">MARKET: OPEN • Latency: 24ms</span></div>`;
+
+setupSearch(document.getElementById('searchInput'), document.getElementById('searchResults'), s=>load(s));
+simulateLivePrices(upd=>{
+  if(upd[sym]){d.price=upd[sym].price;document.getElementById('assetPrice').textContent=ProTrade.formatPrice(d.price);updateEst();}
+  Object.entries(upd).forEach(([s,u])=>{const t=document.getElementById(`tick-${s}`);if(t)t.textContent=ProTrade.formatPrice(u.price);});
+},3000);
+window.addEventListener('resize',drawChart);
+</script>
+</body>
+</html>

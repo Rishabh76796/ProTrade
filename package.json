@@ -1,0 +1,16 @@
+{
+  "name": "protrade",
+  "version": "1.0.0",
+  "description": "ProTrade - Trading Platform",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx supabase start",
+    "stop": "npx supabase stop"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "devDependencies": {
+    "supabase": "^2.81.3"
+  }
+}

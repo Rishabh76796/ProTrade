@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Setup — ProTrade</title>
+<link rel="stylesheet" href="styles/main.css">
+<style>
+.setup-body {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1e2e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+.setup-container {
+  width: 100%;
+  max-width: 480px;
+}
+.setup-card {
+  background: rgba(30, 30, 46, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 40px;
+  backdrop-filter: blur(20px);
+}
+.setup-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.setup-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.setup-logo-icon {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, #ff6b2b, #ff8f5a);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.setup-logo-icon svg {
+  width: 28px;
+  height: 28px;
+  color: white;
+}
+.setup-logo-text {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: white;
+}
+.setup-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 8px;
+}
+.setup-subtitle {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.9rem;
+}
+.setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.setup-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setup-label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.setup-input {
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  color: white;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+.setup-input:focus {
+  outline: none;
+  border-color: #ff6b2b;
+  background: rgba(255, 255, 255, 0.08);
+}
+.setup-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+.setup-btn {
+  padding: 16px;
+  background: linear-gradient(135deg, #ff6b2b, #ff8f5a);
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 8px;
+}
+.setup-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 107, 43, 0.4);
+}
+.setup-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+.setup-message {
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  text-align: center;
+  display: none;
+}
+.setup-message.success {
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #22c55e;
+  display: block;
+}
+.setup-message.error {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  display: block;
+}
+.setup-info {
+  background: rgba(255, 107, 43, 0.1);
+  border: 1px solid rgba(255, 107, 43, 0.3);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+.setup-info-title {
+  color: #ff6b2b;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+.setup-info-text {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.setup-link {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 12px 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.3s ease;
+}
+.setup-link:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+.setup-footer {
+  text-align: center;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.setup-footer-text {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.8rem;
+}
+.setup-footer-link {
+  color: #ff6b2b;
+  text-decoration: none;
+  font-weight: 600;
+}
+.setup-footer-link:hover {
+  text-decoration: underline;
+}
+</style>
+</head>
+<body class="setup-body">
+
+<div class="setup-container">
+  <div class="setup-card">
+    <div class="setup-header">
+      <div class="setup-logo">
+        <div class="setup-logo-icon">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+          </svg>
+        </div>
+        <span class="setup-logo-text">ProTrade</span>
+      </div>
+      <h1 class="setup-title">Admin Setup</h1>
+      <p class="setup-subtitle">Create your admin account to access the dashboard</p>
+    </div>
+
+    <div class="setup-info">
+      <div class="setup-info-title">Admin Credentials</div>
+      <div class="setup-info-text">
+        Enter the admin email and password below to create the admin account. This account will have full access to the admin panel.
+      </div>
+    </div>
+
+    <form class="setup-form" id="setupForm">
+      <div class="setup-input-group">
+        <label class="setup-label">Admin Email</label>
+        <input 
+          type="email" 
+          class="setup-input" 
+          id="adminEmail" 
+          placeholder="admin@protrade.com"
+          value="admin@protrade.com"
+          required
+        >
+      </div>
+
+      <div class="setup-input-group">
+        <label class="setup-label">Admin Password</label>
+        <input 
+          type="password" 
+          class="setup-input" 
+          id="adminPassword" 
+          placeholder="Enter password (min 8 characters)"
+          value="admin@1234"
+          required
+        >
+      </div>
+
+      <div class="setup-input-group">
+        <label class="setup-label">Display Name</label>
+        <input 
+          type="text" 
+          class="setup-input" 
+          id="adminName" 
+          placeholder="Admin User"
+          value="Admin"
+          required
+        >
+      </div>
+
+      <div id="setupMessage" class="setup-message"></div>
+
+      <button type="submit" class="setup-btn" id="setupBtn">
+        Create Admin Account
+      </button>
+    </form>
+
+    <div id="successSection" style="display: none; text-align: center;">
+      <div style="margin-bottom: 24px;">
+        <svg width="64" height="64" fill="none" viewBox="0 0 24 24" stroke="#22c55e" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <h2 style="color: #22c55e; margin-bottom: 12px; font-size: 1.3rem;">Admin Account Created!</h2>
+      <p style="color: rgba(255,255,255,0.7); margin-bottom: 24px;">Your admin account has been set up successfully.</p>
+      <a href="admin.html" class="setup-link">
+        Go to Admin Panel
+      </a>
+      <div class="setup-footer">
+        <p class="setup-footer-text">
+          Need to test login? <a href="login.html" class="setup-footer-link">Sign In</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="setup-footer">
+      <p class="setup-footer-text">
+        <a href="login.html" class="setup-footer-link">Back to Login</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script>
+const form = document.getElementById('setupForm');
+const message = document.getElementById('setupMessage');
+const successSection = document.getElementById('successSection');
+const setupBtn = document.getElementById('setupBtn');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  const email = document.getElementById('adminEmail').value.trim();
+  const password = document.getElementById('adminPassword').value;
+  const displayName = document.getElementById('adminName').value.trim();
+  
+  if (!email || !password || !displayName) {
+    showMessage('Please fill in all fields', 'error');
+    return;
+  }
+  
+  if (password.length < 8) {
+    showMessage('Password must be at least 8 characters', 'error');
+    return;
+  }
+  
+  setupBtn.disabled = true;
+  setupBtn.textContent = 'Creating Account...';
+  
+  try {
+    // Step 1: Sign up the user
+    const { data: signUpData, error: signUpError } = await sb.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          display_name: displayName,
+          is_admin: true
+        }
+      }
+    });
+    
+    if (signUpError) {
+      // Check if user already exists
+      if (signUpError.message.includes('already been registered')) {
+        showMessage('Admin account already exists. Trying to update...', 'error');
+        
+        // Try to sign in and update profile
+        const { data: signInData, error: signInError } = await sb.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+        
+        if (signInData?.user) {
+          await updateAdminProfile(signInData.user.id, email, displayName);
+          showSuccess();
+          return;
+        }
+        
+        if (signInError) {
+          showMessage('Admin account exists. Please use login page to sign in.', 'error');
+          setupBtn.disabled = false;
+          setupBtn.textContent = 'Create Admin Account';
+          return;
+        }
+      } else {
+        throw signUpError;
+      }
+    }
+    
+    // Step 2: Create/update admin profile
+    if (signUpData?.user) {
+      await updateAdminProfile(signUpData.user.id, email, displayName);
+      showSuccess();
+    }
+    
+  } catch (error) {
+    console.error('Setup error:', error);
+    showMessage('Error: ' + (error.message || 'Something went wrong'), 'error');
+    setupBtn.disabled = false;
+    setupBtn.textContent = 'Create Admin Account';
+  }
+});
+
+async function updateAdminProfile(userId, email, displayName) {
+  try {
+    const { data, error } = await sb
+      .from('profiles')
+      .upsert({
+        id: userId,
+        email: email,
+        display_name: displayName,
+        full_name: displayName,
+        is_admin: true,
+        is_active: true,
+        buying_power: 100000,
+        updated_at: new Date().toISOString()
+      })
+      .select()
+      .single();
+    
+    if (error) {
+      console.warn('Profile upsert warning:', error.message);
+      // Profile might already exist with different settings, try update
+      const { data: existing } = await sb
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+      
+      if (existing) {
+        await sb
+          .from('profiles')
+          .update({
+            is_admin: true,
+            is_active: true,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', userId);
+      }
+    }
+    
+    return true;
+  } catch (err) {
+    console.error('Profile update error:', err);
+    return false;
+  }
+}
+
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = 'setup-message ' + type;
+}
+
+function showSuccess() {
+  form.style.display = 'none';
+  successSection.style.display = 'block';
+}
+</script>
+
+</body>
+</html>

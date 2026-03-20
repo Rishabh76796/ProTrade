@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade History — ProTrade Admin</title>
+<link rel="stylesheet" href="styles/admin.css">
+</head>
+<body>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="markets.html" class="sidebar-logo">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+                ProTrade
+            </a>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <a href="admin.html" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    Dashboard
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Management</div>
+                <a href="admin-users.html" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    Users
+                </a>
+                <a href="admin-trades.html" class="nav-link active">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    Trades
+                </a>
+                <a href="admin-analytics.html" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    Analytics
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Quick Links</div>
+                <a href="markets.html" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    View App
+                </a>
+                <a href="#" onclick="AdminPanel.signOut(); return false;" class="nav-link">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    Sign Out
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+            <h1 class="topbar-title">Trade History</h1>
+            <div class="topbar-actions">
+                <button class="btn btn-primary" onclick="AdminExport.exportTrades()">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" width="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Export CSV
+                </button>
+            </div>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon orange">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                </div>
+                <div class="stat-value" id="totalTradesStat">-</div>
+                <div class="stat-label">Total Trades</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div class="stat-value" id="totalVolumeStat">-</div>
+                <div class="stat-label">Total Volume</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon green">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+                <div class="stat-value" id="buyTradesStat">-</div>
+                <div class="stat-label">Buy Orders</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon red">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                </div>
+                <div class="stat-value" id="sellTradesStat">-</div>
+                <div class="stat-label">Sell Orders</div>
+            </div>
+        </div>
+        
+        <!-- Search & Filter -->
+        <div class="card">
+            <div class="search-bar">
+                <div class="search-wrapper">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search by user email or symbol...">
+                </div>
+                <select class="filter-select" id="sideFilter">
+                    <option value="">All Sides</option>
+                    <option value="buy">Buy</option>
+                    <option value="sell">Sell</option>
+                </select>
+                <select class="filter-select" id="symbolFilter">
+                    <option value="">All Symbols</option>
+                </select>
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="filled">Filled</option>
+                    <option value="pending">Pending</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            
+            <!-- Trades Table -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Symbol</th>
+                            <th>Side</th>
+                            <th>Type</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tradesTable">
+                        <tr><td colspan="10" class="text-center text-muted">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="flex flex-between items-center mt-3">
+                <span class="text-muted" id="paginationInfo">Showing 0 of 0 trades</span>
+                <div class="flex gap-1">
+                    <button class="btn btn-secondary btn-sm" id="prevBtn" onclick="changePage(-1)">Previous</button>
+                    <button class="btn btn-secondary btn-sm" id="nextBtn" onclick="changePage(1)">Next</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/admin.js"></script>
+<script>
+let allTrades = [];
+let filteredTrades = [];
+let currentPage = 1;
+const pageSize = 20;
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const initialized = await AdminPanel.init();
+    if (!initialized) return;
+    
+    loadTrades();
+    
+    document.getElementById('searchInput').addEventListener('input', filterTrades);
+    document.getElementById('sideFilter').addEventListener('change', filterTrades);
+    document.getElementById('symbolFilter').addEventListener('change', filterTrades);
+    document.getElementById('statusFilter').addEventListener('change', filterTrades);
+});
+
+async function loadTrades() {
+    AdminUI.showLoading(document.getElementById('tradesTable'));
+    
+    try {
+        allTrades = await AdminTrades.getAllTrades(500);
+        populateSymbolFilter();
+        updateStats();
+        filterTrades();
+    } catch (err) {
+        console.error('Failed to load trades:', err);
+        AdminUI.showEmpty(document.getElementById('tradesTable'), 'Failed to load trades');
+    }
+}
+
+function updateStats() {
+    const stats = {
+        total: allTrades.length,
+        volume: allTrades.reduce((sum, t) => sum + (t.amount_usd || 0), 0),
+        buy: allTrades.filter(t => t.side === 'buy').length,
+        sell: allTrades.filter(t => t.side === 'sell').length
+    };
+    
+    document.getElementById('totalTradesStat').textContent = stats.total;
+    document.getElementById('totalVolumeStat').textContent = AdminUI.formatCurrency(stats.volume);
+    document.getElementById('buyTradesStat').textContent = stats.buy;
+    document.getElementById('sellTradesStat').textContent = stats.sell;
+}
+
+function populateSymbolFilter() {
+    const symbols = [...new Set(allTrades.map(t => t.symbol))].sort();
+    const select = document.getElementById('symbolFilter');
+    select.innerHTML = '<option value="">All Symbols</option>' +
+        symbols.map(s => `<option value="${s}">${s}</option>`).join('');
+}
+
+function filterTrades() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const side = document.getElementById('sideFilter').value;
+    const symbol = document.getElementById('symbolFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    
+    filteredTrades = allTrades.filter(trade => {
+        const matchesSearch = !search ||
+            (trade.profiles?.email || '').toLowerCase().includes(search) ||
+            (trade.symbol || '').toLowerCase().includes(search);
+        
+        const matchesSide = !side || trade.side === side;
+        const matchesSymbol = !symbol || trade.symbol === symbol;
+        const matchesStatus = !status || trade.status === status;
+        
+        return matchesSearch && matchesSide && matchesSymbol && matchesStatus;
+    });
+    
+    currentPage = 1;
+    renderTrades();
+}
+
+function renderTrades() {
+    const tbody = document.getElementById('tradesTable');
+    const start = (currentPage - 1) * pageSize;
+    const pageTrades = filteredTrades.slice(start, start + pageSize);
+    
+    if (pageTrades.length === 0) {
+        AdminUI.showEmpty(tbody, 'No trades found');
+        document.getElementById('paginationInfo').textContent = 'No trades';
+        return;
+    }
+    
+    tbody.innerHTML = pageTrades.map(trade => `
+        <tr>
+            <td><code style="font-size: 0.75rem;">${trade.id.substring(0, 8)}...</code></td>
+            <td>${trade.profiles?.email || 'Unknown'}</td>
+            <td><strong>${trade.symbol}</strong></td>
+            <td><span class="badge ${trade.side === 'buy' ? 'badge-success' : 'badge-danger'}">${trade.side.toUpperCase()}</span></td>
+            <td>${trade.order_type || 'market'}</td>
+            <td>${trade.quantity ? parseFloat(trade.quantity).toFixed(6) : '-'}</td>
+            <td>${trade.price_at_order ? AdminUI.formatCurrency(trade.price_at_order) : '-'}</td>
+            <td><strong>${AdminUI.formatCurrency(trade.amount_usd)}</strong></td>
+            <td><span class="badge badge-${trade.status === 'filled' ? 'success' : trade.status === 'pending' ? 'warning' : 'gray'}">${trade.status || 'filled'}</span></td>
+            <td>${AdminUI.formatDate(trade.created_at)}</td>
+        </tr>
+    `).join('');
+    
+    const total = filteredTrades.length;
+    const showing = `${start + 1}-${Math.min(start + pageSize, total)} of ${total}`;
+    document.getElementById('paginationInfo').textContent = `Showing ${showing} trades`;
+    
+    document.getElementById('prevBtn').disabled = currentPage === 1;
+    document.getElementById('nextBtn').disabled = start + pageSize >= total;
+}
+
+function changePage(delta) {
+    const totalPages = Math.ceil(filteredTrades.length / pageSize);
+    const newPage = currentPage + delta;
+    
+    if (newPage >= 1 && newPage <= totalPages) {
+        currentPage = newPage;
+        renderTrades();
+    }
+}
+</script>
+</body>
+</html>

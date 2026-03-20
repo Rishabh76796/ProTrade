@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Intelligence — ProTrade</title>
+<link rel="stylesheet" href="styles/main.css">
+<style>
+.news-layout { display: grid; grid-template-columns: 220px 1fr 260px; gap: 16px; }
+.news-sidebar { display: flex; flex-direction: column; gap: 4px; }
+.ns-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-md); font-size: 0.85rem; font-weight: 500; color: var(--text-secondary); cursor: pointer; transition: var(--transition); }
+.ns-link:hover { background: var(--bg-hover); color: var(--text-primary); }
+.ns-link.active { background: var(--orange-light); color: var(--orange); font-weight: 600; }
+.ns-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+.ns-section { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); padding: 12px 12px 4px; }
+.wl-badge { background: var(--bg-hover); border-radius: var(--radius-sm); padding: 2px 6px; font-size: 0.7rem; color: var(--text-muted); margin-left: auto; }
+.news-right { display: flex; flex-direction: column; gap: 14px; }
+.fng-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; }
+.fng-arc { position: relative; }
+.trending-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.trending-item:last-child { border-bottom: none; }
+.trending-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: white; flex-shrink: 0; }
+.trending-sym { font-size: 0.82rem; font-weight: 700; }
+.trending-name { font-size: 0.67rem; color: var(--text-muted); }
+.trending-price { font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; }
+.trending-chg { font-size: 0.72rem; font-weight: 600; }
+.promo-card { background: linear-gradient(135deg, #0d4f4f, #14b8a6); border: 1px solid rgba(20,184,166,0.3); border-radius: var(--radius-lg); padding: 20px; }
+.promo-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+.promo-sub { font-size: 0.78rem; color: rgba(255,255,255,0.7); }
+.load-more { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 14px; border-top: 1px solid var(--border); font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: var(--transition); background: var(--bg-card); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.load-more:hover { color: var(--text-primary); }
+.cat-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.cat-pill { padding: 5px 14px; border-radius: var(--radius-full); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: var(--transition); background: var(--bg-card2); border: 1px solid var(--border); color: var(--text-secondary); }
+.cat-pill.active { background: var(--orange); border-color: var(--orange); color: white; }
+.cat-pill:hover:not(.active) { color: var(--text-primary); border-color: var(--border-light); }
+.page-title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
+@media (max-width: 1100px) { .news-layout { grid-template-columns: 1fr 260px; } .news-sidebar { display: none; } }
+@media (max-width: 768px) { .news-layout { grid-template-columns: 1fr; } .news-right { display: none; } }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="markets.html" class="navbar-logo">
+    <div class="navbar-logo-icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg></div>
+    ProTrade
+  </a>
+  <nav class="navbar-nav" style="margin-left:16px;">
+    <a href="/markets" class="navbar-link">Markets</a>
+    <a href="/trade" class="navbar-link">Trade</a>
+    <a href="/portfolio" class="navbar-link">Portfolio</a>
+    <a href="/news" class="navbar-link active">News</a>
+    <a href="/charts" class="navbar-link">Charts</a>
+  </nav>
+  <div class="navbar-search" style="margin-left:20px; position:relative;">
+    <svg class="navbar-search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+    <input type="text" class="navbar-search-input" id="searchInput" placeholder="Search markets or news...">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <div class="navbar-actions">
+    <button class="navbar-icon-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg><span class="navbar-badge"></span></button>
+    <div class="navbar-avatar" id="avatarBtn">U</div>
+  </div>
+</nav>
+
+<div class="main-layout content-nosidebar" style="padding-top:60px;">
+  <div class="content" style="margin-left:0;padding-bottom:50px;">
+    <div class="news-layout">
+
+      <!-- Left Sidebar -->
+      <div class="news-sidebar">
+        <div class="ns-section">Navigation</div>
+        <div class="ns-link" onclick="window.location='markets.html'"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</div>
+        <div class="ns-link" onclick="window.location='markets.html'"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Market Data</div>
+        <div class="ns-link" onclick="window.location='charts.html'"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Technical Analysis</div>
+        <div class="ns-link active"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v8a2 2 0 01-2 2z"/></svg>Global News</div>
+        <div class="ns-link" onclick="window.location='portfolio.html'"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Portfolio</div>
+        <div class="ns-section">Your Watchlist</div>
+        <div id="sidebarWL"></div>
+      </div>
+
+      <!-- Main News Feed -->
+      <div>
+        <div class="page-title-row">
+          <h1 class="page-title">Market Intelligence</h1>
+        </div>
+        <div class="cat-pills" id="catPills">
+          <button class="cat-pill active" data-cat="All">All News</button>
+          <button class="cat-pill" data-cat="Crypto">Crypto</button>
+          <button class="cat-pill" data-cat="Stocks">Stocks</button>
+          <button class="cat-pill" data-cat="Forex">Forex</button>
+          <button class="cat-pill" data-cat="Macro">Macro</button>
+        </div>
+        <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;">
+          <div id="newsFeed"></div>
+          <div class="load-more" onclick="loadMore()">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            Load More News Stories
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="news-right">
+        <!-- Market Mood -->
+        <div class="fng-card">
+          <div class="font-semibold mb-2 text-sm">MARKET MOOD</div>
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <canvas id="fngCanvas" style="width:200px;height:110px;"></canvas>
+            <div style="font-size:2rem;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--orange);margin-top:-24px;position:relative;z-index:1;">68</div>
+            <div style="font-size:0.75rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:0.08em;">GREED ZONE</div>
+            <div style="display:flex;justify-content:space-between;width:200px;font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;margin-top:4px;">
+              <span>FEAR</span><span></span><span>GREED</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trending -->
+        <div class="card">
+          <div class="font-semibold mb-2 text-sm">TRENDING NOW</div>
+          <div id="trendingNow"></div>
+          <button class="btn btn-ghost btn-sm w-full mt-3" style="color:var(--orange);">View All Movers</button>
+        </div>
+
+        <!-- Promo -->
+        <div class="promo-card">
+          <div style="font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:8px;">Promo</div>
+          <div class="promo-title">Upgrade to ProTrader</div>
+          <div class="promo-sub">Real-time order flow and dark pool insights.</div>
+          <button class="btn btn-secondary btn-sm mt-4" style="background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.2);color:white;">Learn More</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="ticker-bar" id="tickerBar"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/utils.js"></script>
+<script src="js/supabase.js"></script>
+<script src="js/user-profile.js"></script>
+<script>
+let user = null;
+(async () => {
+  user = await SupaAuth.requireAuth();
+  if (user) {
+    await UserProfile.refresh();
+    renderNavbarAvatar();
+    renderNews('All');
+    renderTrending();
+    await renderSidebarWL();
+  }
+})();
+
+function renderNavbarAvatar() {
+  const avatar = document.getElementById('avatarBtn');
+  const name = UserProfile.getDisplayName();
+  avatar.textContent = name.charAt(0).toUpperCase();
+  avatar.title = name;
+}
+
+async function logout() { 
+  await SupaAuth.signOut();
+  sessionStorage.removeItem('userProfile');
+}
+
+let currentCat = 'All';
+
+function renderNews(cat) {
+  const filtered = NEWS_DATA.filter(n => cat === 'All' || n.category === cat || (n.tags && n.tags.some(t => t.includes(cat))));
+  const container = document.getElementById('newsFeed');
+  container.innerHTML = filtered.map(n => {
+    const sentimentHtml = n.sentiment ? `<span class="badge ${n.sentimentClass === 'news-tag-green' ? 'badge-green' : 'badge-gray'}" style="font-size:0.68rem;">${n.sentiment === 'BULLISH' ? '↑' : n.sentiment === 'BEARISH' ? '↓' : '—'} ${n.sentiment}</span>` : '';
+    const impactHtml = n.impact ? `<span class="badge badge-orange" style="font-size:0.62rem;">${n.impact}</span>` : '';
+    return `
+      <div class="news-card ${n.featured ? 'featured' : ''}" style="border-radius:0;border-left:none;border-right:none;border-top:none;" onclick="openNews(${n.id})">
+        <div class="news-card-image">${n.imageEmoji || '📰'}</div>
+        <div class="news-card-content">
+          <div class="news-card-meta">
+            ${impactHtml}
+            <span class="news-card-source">${n.source}</span>
+            <span style="color:var(--text-muted);font-size:0.7rem;">•</span>
+            <span class="news-card-time">${n.time}</span>
+          </div>
+          <div class="news-card-title">${n.title}</div>
+          <div class="news-card-tags">
+            ${sentimentHtml}
+            ${(n.tags || []).map(t => `<span class="news-tag">${t}</span>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function openNews(id) {
+  // simulate opening news article
+  const n = NEWS_DATA.find(x => x.id === id);
+  if (n) alert(`📰 ${n.source}\n\n${n.title}\n\nOpening full article...`);
+}
+
+function loadMore() {
+  const extra = [
+    { id: 10, source: 'Reuters', time: '4h ago', title: 'Global Supply Chain Recovery Boosts Commodity Markets Across Asia', tags: ['#Macro', '#Commodities'], category: 'Macro', imageEmoji: '🌏' },
+    { id: 11, source: 'Bloomberg', time: '5h ago', title: 'Crypto VCs Pour $1.2B Into DeFi Startups in Record Quarter', tags: ['#Crypto', '#DeFi'], category: 'Crypto', imageEmoji: '💰' },
+  ];
+  NEWS_DATA.push(...extra.filter(x => !NEWS_DATA.find(n => n.id === x.id)));
+  renderNews(currentCat);
+}
+
+// Category pills
+document.querySelectorAll('.cat-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    renderNews(currentCat);
+  });
+});
+
+// Trending
+function renderTrending() {
+  const items = ['BTC', 'SOL', 'NVDA', 'XAU'];
+  const colors = ['#f7931a', '#9945ff', '#76b900', '#d4af37'];
+  document.getElementById('trendingNow').innerHTML = items.map((s, i) => {
+    const d = MARKET_DATA[s];
+    if (!d) return '';
+    const chgClass = d.change >= 0 ? 'text-green' : 'text-red';
+    const sign = d.change >= 0 ? '+' : '';
+    return `<div class="trending-item" onclick="window.location.href='trade.html?sym=${s}'">
+      <div class="trending-icon" style="background:${colors[i]}">${d.icon}</div>
+      <div><div class="trending-sym">${s}</div><div class="trending-name">${d.name}</div></div>
+      <div style="margin-left:auto;text-align:right;">
+        <div class="trending-price" id="tr-${s}">${ProTrade.formatPrice(d.price)}</div>
+        <div class="trending-chg ${chgClass}">${sign}${d.change.toFixed(1)}%</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Sidebar Watchlist
+async function renderSidebarWL() {
+  const wl = await SupaWatchlist.symbols(user.id);
+  const list = wl.length ? wl : ['BTC', 'ETH', 'SOL'];
+  document.getElementById('sidebarWL').innerHTML = list.slice(0, 3).map(s => {
+    const d = MARKET_DATA[s];
+    if (!d) return '';
+    const chgClass = d.change >= 0 ? 'text-green' : 'text-red';
+    return `<div class="ns-link" onclick="window.location.href='trade.html?sym=${s}'" style="justify-content:space-between;">
+      <span>${s}/USD</span><span class="${chgClass} text-xs font-semibold">${d.change >= 0 ? '+' : ''}${d.change.toFixed(1)}%</span>
+    </div>`;
+  }).join('');
+}
+
+// Market Mood Gauge
+setTimeout(() => {
+  const c = document.getElementById('fngCanvas');
+  ChartDraw.drawGauge(c, 68, '', '#ef4444', '#f59e0b');
+}, 50);
+
+// Ticker
+const tItems = ['BTC','ETH','SOL','AAPL','TSLA','NVDA'];
+document.getElementById('tickerBar').innerHTML = tItems.map(s => {
+  const x = MARKET_DATA[s];
+  return `<div class="ticker-item"><span class="ticker-label">${s}:</span><span class="ticker-value" id="tick-${s}">${ProTrade.formatPrice(x.price)}</span><span class="ticker-change ${x.change >= 0 ? 'text-green' : 'text-red'}">${x.change >= 0 ? '+' : ''}${x.change.toFixed(2)}%</span></div>`;
+}).join('') + `<div class="ticker-status"><div class="status-dot"></div><span class="text-muted" style="font-size:0.72rem;">SYSTEM ONLINE</span></div>`;
+
+setupSearch(document.getElementById('searchInput'), document.getElementById('searchResults'), sym => {
+  window.location.href = `trade.html?sym=${sym.toUpperCase()}`;
+});
+
+renderNews('All');
+renderTrending();
+renderSidebarWL();
+
+simulateLivePrices(upd => {
+  Object.entries(upd).forEach(([s, u]) => {
+    const t = document.getElementById(`tick-${s}`);
+    if (t) t.textContent = ProTrade.formatPrice(u.price);
+    const tr = document.getElementById(`tr-${s}`);
+    if (tr) tr.textContent = ProTrade.formatPrice(u.price);
+  });
+}, 3000);
+</script>
+</body>
+</html>
