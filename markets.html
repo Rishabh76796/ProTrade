@@ -225,8 +225,14 @@
 <script src="/js/supabase.js"></script>
 <script src="/js/utils.js"></script>
 <script src="/js/user-profile.js"></script>
+<script src="/js/price-service.js"></script>
 <script>
+// Initialize Real-Time Price Service
+PriceService.init();
+
 let user = null;
+let priceUpdateInterval = null;
+
 (async () => {
   if (document.readyState === 'loading') {
     await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve));
@@ -244,6 +250,9 @@ let user = null;
   } catch (err) { 
     console.warn('Auth check skipped in markets.'); 
   }
+
+  // Start real-time price updates
+  startPriceUpdates();
 
   function renderNavbarAvatar() {
     const avatar = document.getElementById('avatarBtn');
@@ -494,21 +503,45 @@ setupSearch(document.getElementById('searchInput'), document.getElementById('sea
 // Init UI events
 setupDropdown(document.getElementById('avatarBtn'), document.getElementById('userMenu'));
 
-// Live updates
-simulateLivePrices(updates => {
-  Object.entries(updates).forEach(([sym, u]) => {
-    const priceEl = document.getElementById(`price-${sym}`);
-    const changeEl = document.getElementById(`change-${sym}`);
-    const tickEl = document.getElementById(`tick-${sym}`);
-    if (priceEl) priceEl.textContent = ProTrade.formatPrice(u.price);
-    if (changeEl) {
-      const s = u.change >= 0 ? '+' : '';
-      changeEl.textContent = `${s}${u.change.toFixed(2)}%`;
-      changeEl.className = u.change >= 0 ? 'text-green font-semibold' : 'text-red font-semibold';
-    }
-    if (tickEl) tickEl.textContent = ProTrade.formatPrice(u.price);
-  });
-}, 2500);
+// Real-time price updates using CoinGecko
+function startPriceUpdates() {
+  // Update prices every 5 seconds (simulated + real data)
+  priceUpdateInterval = setInterval(() => {
+    Object.keys(MARKET_DATA).forEach(sym => {
+      const price = PriceService.getPrice(sym);
+      const change = PriceService.getChange(sym);
+      
+      if (price > 0) {
+        MARKET_DATA[sym].price = price;
+        MARKET_DATA[sym].change = change;
+      }
+      
+      const priceEl = document.getElementById(`price-${sym}`);
+      const changeEl = document.getElementById(`change-${sym}`);
+      const tickEl = document.getElementById(`tick-${sym}`);
+      const sparkEl = document.getElementById(`spark-${sym}`);
+      
+      if (priceEl && price > 0) priceEl.textContent = ProTrade.formatPrice(price);
+      if (changeEl) {
+        const s = change >= 0 ? '+' : '';
+        changeEl.textContent = `${s}${change.toFixed(2)}%`;
+        changeEl.className = change >= 0 ? 'text-green font-semibold' : 'text-red font-semibold';
+      }
+      if (tickEl && price > 0) tickEl.textContent = ProTrade.formatPrice(price);
+      
+      // Update sparkline charts
+      if (sparkEl && price > 0) {
+        const line = ProTrade.generateLine(30, price, price * 0.015);
+        ChartDraw.drawSpark(sparkEl, line, change >= 0 ? '#22c55e' : '#ef4444');
+      }
+    });
+  }, 5000);
+  
+  // Full refresh from API every 60 seconds
+  setInterval(async () => {
+    await PriceService.refresh();
+  }, 60000);
+}
 </script>
 </body>
 </html>

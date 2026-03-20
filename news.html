@@ -140,7 +140,11 @@
 <script src="js/utils.js"></script>
 <script src="js/supabase.js"></script>
 <script src="js/user-profile.js"></script>
+<script src="js/price-service.js"></script>
 <script>
+// Initialize Real-Time Price Service
+PriceService.init();
+
 let user = null;
 (async () => {
   user = await SupaAuth.requireAuth();
@@ -258,12 +262,23 @@ setTimeout(() => {
   ChartDraw.drawGauge(c, 68, '', '#ef4444', '#f59e0b');
 }, 50);
 
-// Ticker
+// Ticker with Real-Time Data
 const tItems = ['BTC','ETH','SOL','AAPL','TSLA','NVDA'];
 document.getElementById('tickerBar').innerHTML = tItems.map(s => {
   const x = MARKET_DATA[s];
   return `<div class="ticker-item"><span class="ticker-label">${s}:</span><span class="ticker-value" id="tick-${s}">${ProTrade.formatPrice(x.price)}</span><span class="ticker-change ${x.change >= 0 ? 'text-green' : 'text-red'}">${x.change >= 0 ? '+' : ''}${x.change.toFixed(2)}%</span></div>`;
-}).join('') + `<div class="ticker-status"><div class="status-dot"></div><span class="text-muted" style="font-size:0.72rem;">SYSTEM ONLINE</span></div>`;
+}).join('') + `<div class="ticker-status"><div class="status-dot" style="background:var(--green);"></div><span style="font-size:0.72rem; color:var(--green); font-weight:600;">LIVE DATA</span></div>`;
+
+// Real-time ticker updates
+setInterval(() => {
+  tItems.forEach(s => {
+    const price = PriceService.getPrice(s);
+    const tickEl = document.getElementById(`tick-${s}`);
+    if (tickEl && price > 0) {
+      tickEl.textContent = ProTrade.formatPrice(price);
+    }
+  });
+}, 5000);
 
 setupSearch(document.getElementById('searchInput'), document.getElementById('searchResults'), sym => {
   window.location.href = `trade.html?sym=${sym.toUpperCase()}`;
